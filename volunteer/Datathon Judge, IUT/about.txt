@@ -1,0 +1,1 @@
+Served as a judge for a datathon on Bangla LLM hallucination at the Islamic University of Technology (IUT).
