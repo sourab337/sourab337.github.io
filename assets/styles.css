@@ -94,7 +94,7 @@ h3 { font-size: 1.12rem; margin-bottom: 0.7rem; }
 /* Two-Column Grid */
 .layout-grid {
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-columns: 250px minmax(0, 1fr);
     gap: 56px;
     align-items: start;
 }
@@ -204,11 +204,13 @@ h3 { font-size: 1.12rem; margin-bottom: 0.7rem; }
 }
 
 .sidebar-profile-img {
-    width: 170px;
-    height: 200px;
-    border-radius: 2px;
+    width: 250px;
+    height: 292px;
+    border-radius: 6px;
     border: 1px solid var(--border-color);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     object-fit: cover;
+    object-position: center top;
     margin-bottom: 18px;
 }
 
