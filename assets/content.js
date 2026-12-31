@@ -1,9 +1,9 @@
 // Builds the Volunteer and Blog pages from files in the repository, so new
 // photos and posts only need to be uploaded to GitHub.
 (function () {
+    // Written by .github/workflows/content-index.yml on every upload.
+    const INDEX_URL = 'assets/content-index.json';
     const TREE_URL = 'https://api.github.com/repos/sourab337/sourab337.github.io/git/trees/main?recursive=1';
-    const CACHE_KEY = 'portfolio-content-tree';
-    const CACHE_MS = 5 * 60 * 1000;
     const IMAGE = /\.(jpe?g|png|webp|gif)$/i;
     const POST = /^(\d{4})-(\d{2})-(\d{2})[ _-]+(.+)\.txt$/i;
     const CAMERA_NAME = /^(img|dsc|pxl|photo|image|screenshot|whatsapp|\d)/i;
@@ -17,36 +17,19 @@
         return node;
     }
 
-    function readCache() {
-        try {
-            return JSON.parse(sessionStorage.getItem(CACHE_KEY));
-        } catch (error) {
-            return null;
-        }
-    }
-
-    function writeCache(paths) {
-        try {
-            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), paths }));
-        } catch (error) {
-            // The page still works without the cache.
-        }
+    async function fetchJson(url) {
+        const response = await fetch(url, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(url + ' responded ' + response.status);
+        return response.json();
     }
 
     async function loadPaths() {
-        const cached = readCache();
-        if (cached && Date.now() - cached.time < CACHE_MS) return cached.paths;
-
         try {
-            const response = await fetch(TREE_URL);
-            if (!response.ok) throw new Error('GitHub responded ' + response.status);
-            const data = await response.json();
-            const paths = data.tree.filter((item) => item.type === 'blob').map((item) => item.path);
-            writeCache(paths);
-            return paths;
+            return await fetchJson(INDEX_URL);
         } catch (error) {
-            if (cached) return cached.paths;
-            throw error;
+            // The GitHub API allows only 60 requests an hour per network, so it is the fallback.
+            const data = await fetchJson(TREE_URL);
+            return data.tree.filter((item) => item.type === 'blob').map((item) => item.path);
         }
     }
 

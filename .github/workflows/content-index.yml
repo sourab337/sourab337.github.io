@@ -1,0 +1,36 @@
+name: Update content index
+
+on:
+  push:
+    branches: [main]
+    paths: ['volunteer/**', 'blog/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: content-index
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: List the files
+        run: |
+          git ls-files -z volunteer blog | jq -Rs 'split("\u0000") | map(select(. != ""))' > assets/content-index.json
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add assets/content-index.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update content index'
+          git push
+          # Pushes made with the workflow token do not start a Pages build.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
